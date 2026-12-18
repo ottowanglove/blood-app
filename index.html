@@ -10,6 +10,24 @@
   </head>
   <body>
     <main class="app">
+      <div class="profile-toolbar" aria-label="個人檔案與佈景主題">
+        <div class="profile-switcher">
+          <label for="profile-select">個人檔案</label>
+          <select id="profile-select" aria-label="選擇個人檔案"></select>
+          <button id="add-profile-button" class="text-button" type="button">新增</button>
+        </div>
+        <button
+          id="theme-toggle"
+          class="theme-toggle"
+          type="button"
+          aria-label="切換深色主題"
+          title="切換深色／淺色主題"
+        >
+          <span class="sun-icon" aria-hidden="true">☀</span>
+          <span class="moon-icon" aria-hidden="true">☾</span>
+        </button>
+      </div>
+
       <header class="page-header">
         <p class="eyebrow">PERSONAL HEALTH LOG</p>
         <h1>日常血壓紀錄</h1>
@@ -113,5 +131,29 @@
         紀錄僅儲存在這個裝置的瀏覽器中
       </footer>
     </main>
+
+    <dialog id="profile-dialog" class="profile-dialog" aria-labelledby="profile-dialog-title">
+      <form id="profile-form" method="dialog">
+        <h2 id="profile-dialog-title">建立個人檔案</h2>
+        <p>輸入名稱以建立本機個人檔案。</p>
+        <div class="field">
+          <label for="profile-name">名稱</label>
+          <input
+            id="profile-name"
+            name="profileName"
+            type="text"
+            maxlength="30"
+            autocomplete="off"
+            placeholder="例如：王小明"
+            required
+          />
+        </div>
+        <p id="profile-error" class="form-error" role="alert" aria-live="polite"></p>
+        <div class="dialog-actions">
+          <button id="cancel-profile-button" class="dialog-cancel" type="button">取消</button>
+          <button class="save-button dialog-save" type="submit">建立檔案</button>
+        </div>
+      </form>
+    </dialog>
   </body>
 </html>

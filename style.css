@@ -11,6 +11,21 @@
   --line: #e6ece8;
   --green: #27745f;
   --pale-green: #edf5f0;
+  --surface: rgba(255, 255, 255, 0.9);
+  --input-bg: #fbfcfb;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --ink: #e8f1ed;
+  --muted: #aab9b3;
+  --line: #2c4038;
+  --green: #73b89f;
+  --pale-green: #1d382f;
+  --surface: rgba(23, 38, 32, 0.96);
+  --input-bg: #14231e;
+  color: var(--ink);
+  background: #101916;
 }
 
 * {
@@ -23,7 +38,13 @@ body {
   margin: 0;
   background:
     radial-gradient(ellipse at 92% 4%, rgba(216, 234, 222, 0.62), transparent 28rem),
-    #f5f8f6;
+    var(--page-bg, #f5f8f6);
+}
+
+:root[data-theme="dark"] body {
+  background:
+    radial-gradient(ellipse at 92% 4%, rgba(69, 125, 104, 0.16), transparent 28rem),
+    #101916;
 }
 
 button,
@@ -35,7 +56,83 @@ select {
 .app {
   width: min(100% - 40px, 760px);
   margin: 0 auto;
-  padding: 66px 0 36px;
+  padding: 34px 0 36px;
+}
+
+.profile-toolbar {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 28px;
+}
+
+.profile-switcher {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.profile-switcher label {
+  font-weight: 600;
+}
+
+.profile-switcher select {
+  max-width: 180px;
+  min-height: 38px;
+  padding: 0 32px 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.text-button,
+.theme-toggle,
+.dialog-cancel {
+  border: 0;
+  cursor: pointer;
+}
+
+.text-button {
+  min-height: 38px;
+  padding: 0 9px;
+  background: transparent;
+  color: var(--green);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.text-button:focus-visible,
+.dialog-cancel:focus-visible,
+.theme-toggle:focus-visible {
+  outline: 3px solid rgba(67, 139, 111, 0.25);
+  outline-offset: 3px;
+}
+
+.theme-toggle {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 18px;
+}
+
+.theme-toggle .moon-icon,
+:root[data-theme="dark"] .theme-toggle .sun-icon {
+  display: none;
+}
+
+:root[data-theme="dark"] .theme-toggle .moon-icon {
+  display: block;
 }
 
 .page-header {
@@ -66,9 +163,9 @@ select {
 
 .panel {
   padding: 28px;
-  border: 1px solid rgba(226, 234, 229, 0.9);
+  border: 1px solid var(--line);
   border-radius: 18px;
-  background: rgba(255, 255, 255, 0.9);
+  background: var(--surface);
   box-shadow: 0 12px 34px rgba(37, 67, 55, 0.045);
 }
 
@@ -141,10 +238,10 @@ select {
   width: 100%;
   min-height: 47px;
   padding: 0 13px;
-  border: 1px solid #e4ebe6;
+  border: 1px solid var(--line);
   border-radius: 10px;
   outline: none;
-  background: #fbfcfb;
+  background: var(--input-bg);
   color: var(--ink);
   font-size: 14px;
   transition: border-color 150ms ease, box-shadow 150ms ease;
@@ -228,9 +325,9 @@ select {
 
 .record-card,
 .empty-state {
-  border: 1px solid #e7ece8;
+  border: 1px solid var(--line);
   border-radius: 14px;
-  background: rgba(255, 255, 255, 0.85);
+  background: var(--surface);
 }
 
 .record-card {
@@ -297,7 +394,7 @@ select {
 .record-note {
   margin: 12px 0 0;
   padding-top: 11px;
-  border-top: 1px solid #edf0ee;
+  border-top: 1px solid var(--line);
   color: #61736b;
   font-size: 12px;
   overflow-wrap: anywhere;
@@ -339,10 +436,111 @@ select {
   background: #75a18e;
 }
 
+:root[data-theme="dark"] .field label,
+:root[data-theme="dark"] .empty-state strong,
+:root[data-theme="dark"] .record-note {
+  color: #bdccc6;
+}
+
+:root[data-theme="dark"] .field label span,
+:root[data-theme="dark"] .field input::placeholder,
+:root[data-theme="dark"] .record-value span,
+:root[data-theme="dark"] .record-time {
+  color: #8fa39b;
+}
+
+:root[data-theme="dark"] .record-count {
+  background: #20372f;
+  color: #bad0c6;
+}
+
+:root[data-theme="dark"] .medication-tag.none {
+  background: #263730;
+  color: #aebbb6;
+}
+
+:root[data-theme="dark"] .medication-tag.not-taken {
+  background: #453c2a;
+  color: #d3b98c;
+}
+
+:root[data-theme="dark"] .medication-tag {
+  background: #1d382f;
+  color: #9cd1be;
+}
+
+.profile-dialog {
+  width: min(calc(100% - 32px), 420px);
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 24px 70px rgba(10, 30, 23, 0.24);
+}
+
+.profile-dialog::backdrop {
+  background: rgba(12, 30, 23, 0.42);
+  backdrop-filter: blur(3px);
+}
+
+.profile-dialog form {
+  padding: 24px;
+}
+
+.profile-dialog h2 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.profile-dialog form > p {
+  margin: 8px 0 18px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.profile-dialog .form-error {
+  margin: 8px 0 10px;
+}
+
+.dialog-actions {
+  display: grid;
+  grid-template-columns: 0.7fr 1.3fr;
+  gap: 10px;
+}
+
+.dialog-cancel {
+  min-height: 49px;
+  border-radius: 10px;
+  background: var(--pale-green);
+  color: var(--green);
+  font-weight: 700;
+}
+
+.dialog-save {
+  min-height: 49px;
+}
+
 @media (max-width: 560px) {
   .app {
     width: min(100% - 28px, 460px);
-    padding-top: 40px;
+    padding-top: 22px;
+  }
+
+  .profile-toolbar {
+    margin-bottom: 22px;
+  }
+
+  .profile-switcher label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+
+  .profile-switcher select {
+    max-width: 150px;
   }
 
   .panel {

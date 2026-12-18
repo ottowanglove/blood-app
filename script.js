@@ -1,8 +1,18 @@
 const STORAGE_KEY = "blood-pressure-records";
+const PROFILE_STORAGE_KEY = "blood-pressure-profiles";
 const form = document.querySelector("#record-form");
 const errorMessage = document.querySelector("#form-error");
 const recordsList = document.querySelector("#records-list");
 const recordCount = document.querySelector("#record-count");
+const profileSelect = document.querySelector("#profile-select");
+const addProfileButton = document.querySelector("#add-profile-button");
+const themeToggle = document.querySelector("#theme-toggle");
+const profileDialog = document.querySelector("#profile-dialog");
+const profileForm = document.querySelector("#profile-form");
+const profileNameInput = document.querySelector("#profile-name");
+const profileError = document.querySelector("#profile-error");
+const cancelProfileButton = document.querySelector("#cancel-profile-button");
+const themeMedia = window.matchMedia("(prefers-color-scheme: dark)");
 const numberFields = [
   { name: "systolic", label: "收縮壓" },
   { name: "diastolic", label: "舒張壓" },
@@ -26,6 +36,177 @@ function loadRecords() {
 }
 
 let records = loadRecords();
+
+function loadProfiles() {
+  try {
+    const savedProfiles = localStorage.getItem(PROFILE_STORAGE_KEY);
+    if (!savedProfiles) return { profiles: [], currentProfileId: null };
+
+    const data = JSON.parse(savedProfiles);
+    if (
+      !data ||
+      !Array.isArray(data.profiles) ||
+      data.profiles.some(
+        (profile) =>
+          !profile ||
+          typeof profile.id !== "string" ||
+          typeof profile.name !== "string" ||
+          !["light", "dark", null].includes(profile.theme),
+      )
+    ) {
+      throw new Error("個人檔案資料格式不正確。");
+    }
+    return data;
+  } catch (error) {
+    console.warn(error.message);
+    return { profiles: [], currentProfileId: null };
+  }
+}
+
+function saveProfiles() {
+  try {
+    localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(profileState));
+  } catch (error) {
+    console.warn(`無法儲存個人檔案：${error.message}`);
+  }
+}
+
+let profileState = loadProfiles();
+
+function createProfileId() {
+  if (window.crypto?.randomUUID) return window.crypto.randomUUID();
+  return `profile-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+}
+
+function getCurrentProfile() {
+  return (
+    profileState.profiles.find(
+      (profile) => profile.id === profileState.currentProfileId,
+    ) ?? profileState.profiles[0] ??
+    null
+  );
+}
+
+function effectiveTheme(profile) {
+  return profile?.theme ?? (themeMedia.matches ? "dark" : "light");
+}
+
+function applyTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  const themeColor = document.querySelector('meta[name="theme-color"]');
+  themeColor?.setAttribute("content", theme === "dark" ? "#101916" : "#f5f8f6");
+  themeToggle.setAttribute(
+    "aria-label",
+    theme === "dark" ? "切換淺色主題" : "切換深色主題",
+  );
+  themeToggle.setAttribute(
+    "aria-pressed",
+    theme === "dark" ? "true" : "false",
+  );
+}
+
+function syncCurrentTheme() {
+  const profile = getCurrentProfile();
+  applyTheme(effectiveTheme(profile));
+}
+
+function renderProfiles() {
+  profileSelect.replaceChildren();
+  if (profileState.profiles.length === 0) {
+    const option = document.createElement("option");
+    option.textContent = "尚未建立檔案";
+    option.value = "";
+    profileSelect.append(option);
+    profileSelect.disabled = true;
+    return;
+  }
+
+  profileSelect.disabled = false;
+  profileState.profiles.forEach((profile) => {
+    const option = document.createElement("option");
+    option.value = profile.id;
+    option.textContent = profile.name;
+    profileSelect.append(option);
+  });
+  profileSelect.value =
+    getCurrentProfile()?.id ?? profileState.profiles[0].id;
+  syncCurrentTheme();
+}
+
+function openProfileDialog() {
+  profileError.textContent = "";
+  profileNameInput.value = "";
+  cancelProfileButton.hidden = profileState.profiles.length === 0;
+  if (typeof profileDialog.showModal === "function") {
+    profileDialog.showModal();
+  } else {
+    profileDialog.setAttribute("open", "");
+  }
+  window.requestAnimationFrame(() => profileNameInput.focus());
+}
+
+profileSelect.addEventListener("change", () => {
+  const selectedProfile = profileState.profiles.find(
+    (profile) => profile.id === profileSelect.value,
+  );
+  if (!selectedProfile) return;
+  profileState.currentProfileId = selectedProfile.id;
+  saveProfiles();
+  syncCurrentTheme();
+});
+
+addProfileButton.addEventListener("click", openProfileDialog);
+
+profileForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const name = profileNameInput.value.trim();
+  if (!name) {
+    profileError.textContent = "請輸入個人檔案名稱。";
+    profileNameInput.focus();
+    return;
+  }
+  if (
+    profileState.profiles.some(
+      (profile) => profile.name.toLowerCase() === name.toLowerCase(),
+    )
+  ) {
+    profileError.textContent = "這個名稱已經存在。";
+    profileNameInput.focus();
+    return;
+  }
+
+  const profile = { id: createProfileId(), name, theme: null };
+  profileState.profiles.push(profile);
+  profileState.currentProfileId = profile.id;
+  saveProfiles();
+  renderProfiles();
+  profileDialog.close();
+});
+
+cancelProfileButton.addEventListener("click", () => {
+  if (profileState.profiles.length > 0) profileDialog.close();
+});
+
+profileDialog.addEventListener("cancel", (event) => {
+  if (profileState.profiles.length === 0) event.preventDefault();
+});
+
+themeToggle.addEventListener("click", () => {
+  const profile = getCurrentProfile();
+  if (!profile) {
+    openProfileDialog();
+    return;
+  }
+  const nextTheme = effectiveTheme(profile) === "dark" ? "light" : "dark";
+  profile.theme = nextTheme;
+  saveProfiles();
+  applyTheme(nextTheme);
+});
+
+themeMedia.addEventListener("change", () => {
+  const profile = getCurrentProfile();
+  if (profile?.theme == null) syncCurrentTheme();
+});
 
 function formatTimestamp(timestamp) {
   return new Intl.DateTimeFormat("zh-TW", {
@@ -145,5 +326,20 @@ form.addEventListener("submit", (event) => {
   form.reset();
   form.elements.namedItem("systolic").focus();
 });
+
+if (profileState.profiles.length === 0) {
+  renderProfiles();
+  openProfileDialog();
+} else {
+  if (
+    !profileState.profiles.some(
+      (profile) => profile.id === profileState.currentProfileId,
+    )
+  ) {
+    profileState.currentProfileId = profileState.profiles[0].id;
+  }
+  renderProfiles();
+  saveProfiles();
+}
 
 renderRecords();
